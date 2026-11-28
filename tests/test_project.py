@@ -1,9 +1,4 @@
-import sys
-import os
-
-sys.path.insert(0, os.path.abspath(
-    os.path.join(os.path.dirname(__file__), '..', 'src')
-))
+import project
 
 from input_project import input_project
 from output_project import output_project
@@ -89,3 +84,100 @@ def test_delete_column_api():
 
     assert result["status"] == "success"
     assert result["result_matrix"] == [[1, 3], [4, 6]]
+
+
+# Проверка клиентской части
+
+def test_client_success(monkeypatch, capsys):
+    monkeypatch.setattr(
+        project,
+        "input_project",
+        lambda: ([[1, 2], [3, 4]], 2)
+    )
+
+    monkeypatch.setattr(
+        project,
+        "output_project",
+        lambda matrix, text: print(text, matrix)
+    )
+
+    class FakeResponse:
+        status_code = 200
+
+        def json(self):
+            return {
+                "status": "success",
+                "result_matrix": [[1], [3]]
+            }
+
+    def fake_post(url, json):
+        assert url == "http://127.0.0.1:8000/api/delete_column"
+        assert json == {
+            "matrix": [[1, 2], [3, 4]],
+            "column": 2
+        }
+        return FakeResponse()
+
+    monkeypatch.setattr(project.requests, "post", fake_post)
+    monkeypatch.setattr("builtins.input", lambda _: "")
+
+    project.main()
+
+    output = capsys.readouterr().out
+    assert "Матрица после удаления:" in output
+
+
+def test_client_server_error(monkeypatch, capsys):
+    monkeypatch.setattr(
+        project,
+        "input_project",
+        lambda: ([[1, 2]], 2)
+    )
+    monkeypatch.setattr(
+        project,
+        "output_project",
+        lambda matrix, text: None
+    )
+
+    class FakeResponse:
+        status_code = 200
+
+        def json(self):
+            return {"status": "error", "result_matrix": []}
+
+    monkeypatch.setattr(
+        project.requests,
+        "post",
+        lambda url, json: FakeResponse()
+    )
+    monkeypatch.setattr("builtins.input", lambda _: "")
+
+    project.main()
+
+    output = capsys.readouterr().out
+    assert "Ошибка обработки на сервере." in output
+
+
+def test_client_non_200_response(monkeypatch):
+    monkeypatch.setattr(
+        project,
+        "input_project",
+        lambda: ([[1, 2]], 2)
+    )
+    monkeypatch.setattr(
+        project,
+        "output_project",
+        lambda matrix, text: None
+    )
+
+    class FakeResponse:
+        status_code = 500
+
+    monkeypatch.setattr(
+        project.requests,
+        "post",
+        lambda url, json: FakeResponse()
+    )
+    monkeypatch.setattr("builtins.input", lambda _: "")
+
+    project.main()
