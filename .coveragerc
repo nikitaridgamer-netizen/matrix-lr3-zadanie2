@@ -1,0 +1,5 @@
+[run]
+omit =
+    */database.py
+    */seed_data.py
+    */storage.py
