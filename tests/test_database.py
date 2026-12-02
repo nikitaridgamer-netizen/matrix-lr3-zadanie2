@@ -174,4 +174,3 @@ def test_show_history(engine, capsys):
 
     assert "Удалённый столбец: 2" in output
     assert "Результат: [[1.0, 3.0]]" in output
-
