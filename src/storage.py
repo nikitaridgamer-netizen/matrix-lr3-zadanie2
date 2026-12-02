@@ -48,6 +48,9 @@ def save_operation(engine, source, result, column):
             )
 
             session.add(operation)
+            session.flush()
+
+            return operation.id
 
 
 def load_matrix(session, matrix_id):

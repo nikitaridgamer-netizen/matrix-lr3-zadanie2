@@ -64,14 +64,14 @@ class Operation(Base):
     )
 
 
-def create_db_engine(password):
+def create_db_engine(password, database="matrix_db"):
     url = URL.create(
         "postgresql+psycopg",
         username="postgres",
         password=password,
         host="localhost",
         port=5432,
-        database="matrix_db",
+        database=database,
     )
     return create_engine(url)
 

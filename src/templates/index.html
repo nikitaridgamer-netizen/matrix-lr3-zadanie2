@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Обработка матриц</title>
+</head>
+<body>
+
+<h1>Система обработки матриц</h1>
+
+<section>
+    <h2>Удаление столбца матрицы</h2>
+
+    <form id="matrixForm">
+        <label>Введите матрицу:</label>
+
+        <textarea id="matrix" rows="4" required
+            placeholder="1 2 3&#10;4 5 6"></textarea>
+
+        <p>Числа разделяются пробелами, строки — переносом строки.</p>
+
+        <label>Номер удаляемого столбца:</label>
+
+        <input type="number" id="column" min="1" value="2" required>
+
+        <button type="submit">Обработать</button>
+    </form>
+
+    <h3>Результат:</h3>
+    <pre id="result">Нет данных</pre>
+</section>
+
+<section>
+    <h2>История операций</h2>
+
+    <label>Фильтр по номеру столбца:</label>
+    <input type="number" id="filter" min="1"
+           placeholder="Все операции">
+
+    <label>Сортировка:</label>
+    <select id="sort">
+        <option value="new">Сначала новые</option>
+        <option value="old">Сначала старые</option>
+    </select>
+
+    <table border="1" cellpadding="5" style="white-space: pre-line;">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Исходная матрица</th>
+                <th>Столбец</th>
+                <th>Результат</th>
+                <th>Дата</th>
+            </tr>
+        </thead>
+        <tbody id="history"></tbody>
+    </table>
+</section>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>
