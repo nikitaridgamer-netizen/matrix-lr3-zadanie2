@@ -3,10 +3,11 @@ import os
 
 import pytest
 from sqlalchemy.orm import Session
+from analysis import analyze_data
 
 import web_api
 from database import Base, Operation, create_db_engine
-from storage import save_operation, load_matrix
+from storage import save_operation, load_matrix, show_history
 
 
 # Подключение к тестовой базе данных
@@ -138,3 +139,39 @@ def test_missing_operation(client):
     response = client.get("/api/operations/99999")
 
     assert response.status_code == 404
+
+
+# Проверка анализа пустой базы данных
+def test_analysis_empty(engine, capsys):
+    analyze_data(engine)
+
+    output = capsys.readouterr().out
+
+    assert "Нет данных для анализа" in output
+
+
+# Проверка статистического анализа
+def test_analysis(engine, capsys):
+    save_operation(engine, [[1, 2, 3]], [[1, 3]], 2)
+
+    analyze_data(engine)
+
+    output = capsys.readouterr().out
+
+    assert "Количество операций: 1" in output
+    assert "Среднее количество строк: 1.0" in output
+    assert "Среднее количество столбцов: 3.0" in output
+    assert "Наиболее часто удаляемый столбец: 2" in output
+
+
+# Проверка вывода истории операций
+def test_show_history(engine, capsys):
+    save_operation(engine, [[1, 2, 3]], [[1, 3]], 2)
+
+    show_history(engine)
+
+    output = capsys.readouterr().out
+
+    assert "Удалённый столбец: 2" in output
+    assert "Результат: [[1.0, 3.0]]" in output
+
